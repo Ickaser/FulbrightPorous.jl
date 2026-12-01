@@ -7,8 +7,8 @@ casecolors = [
     RGB(56/255, 160/255, 86/255),
     RGB(0, 0, 0),
 ]
-readcaseT(name) = CSV.read(datadir("Kosir_et_al_2024", "$(name)_tT.csv"), Table, header=["t", "T"])
-readcaseD(name) = CSV.read(datadir("Kosir_et_al_2024", "$(name)_Df.csv"), Table, header=["D", "f"])
+readcaseT(name) = CSV.read(datadir("exp_raw", "Kosir_et_al_2024", "$(name)_tT.csv"), Table, header=["t", "T"])
+readcaseD(name) = CSV.read(datadir("exp_raw", "Kosir_et_al_2024", "$(name)_Df.csv"), Table, header=["D", "f"])
 
 data = Table(map(casenames, casecolors) do case, color
     tT = map(readcaseT.(case)) do ti

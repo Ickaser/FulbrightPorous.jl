@@ -12,7 +12,7 @@ optalg = Optim.BFGS(linesearch=LineSearches.BackTracking())
 begin
 # ---------------
 # Load cycle data
-dat1raw = CSV.read(datadir("exp_raw", "Simtra_Man", "Man_Cycle1.csv"), Table)
+dat1raw = CSV.read(datadir("exp_raw", "Simtra_Mannitol", "Man_Cycle1.csv"), Table)
 dat1 = map(simtra_rename, dat1raw)
 
 pch1_pir_der2 = savitzky_golay(dat1.pch_pir, 391, 3, deriv=2, rate=1/u"minute").y
@@ -41,7 +41,7 @@ plot(fitdat1)
 
 # ---------------
 # Cycle 2
-dat2raw = CSV.read(datadir("exp_raw", "Simtra_Man", "Man_Cycle2.csv"), Table)
+dat2raw = CSV.read(datadir("exp_raw", "Simtra_Mannitol", "Man_Cycle2.csv"), Table)
 dat2 = map(simtra_rename, dat2raw)
 
 pch2_pir_der2 = savitzky_golay(dat2.pch_pir, 191, 3, deriv=2, rate=1/u"minute").y
@@ -70,7 +70,7 @@ plot(fitdat2)
 
 # ---------------
 # Cycle 3
-dat3raw = CSV.read(datadir("exp_raw", "Simtra_Man", "Man_Cycle3.csv"), Table)
+dat3raw = CSV.read(datadir("exp_raw", "Simtra_Mannitolnitolnitol", "Man_Cycle3.csv"), Table)
 dat3_rows = Table(filter(x->!ismissing(x.t), map(simtra_rename, dat3raw)))
 dat3 = filter(x->x.pch_cm < 200u"mTorr", dat3_rows) # Data starts before PD
 dat3.t .-= dat3.t[begin]
@@ -102,7 +102,7 @@ plot(fitdat3)
 
 # ---------------
 # Cycle 6
-dat6raw = CSV.read(datadir("exp_raw", "Simtra_Man", "Man_Cycle6.csv"), Table)
+dat6raw = CSV.read(datadir("exp_raw", "Simtra_Mannitol", "Man_Cycle6.csv"), Table)
 dat6 = map(simtra_rename, dat6raw)
 
 pch6_pir_der2 = savitzky_golay(dat6.pch_pir, 191, 3, deriv=2, rate=1/u"minute").y
@@ -131,7 +131,7 @@ plot(fitdat6)
 
 # ---------------
 # Cycle 7
-dat7raw = CSV.read(datadir("exp_raw", "Simtra_Man", "Man_Cycle7.csv"), Table)
+dat7raw = CSV.read(datadir("exp_raw", "Simtra_Mannitol", "Man_Cycle7.csv"), Table)
 dat7 = map(simtra_rename, dat7raw)
 
 pch7_pir_der2 = savitzky_golay(dat7.pch_pir, 191, 3, deriv=2, rate=1/u"minute").y

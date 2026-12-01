@@ -10,7 +10,7 @@ Kshf = load(datadir("exp_pro", "simtra_kv.jld2"))["K_shf"]
 
 # --------------------------
 # Cycle 1 with original filenames, but labeled as case 4 in Table 8: use that numbering
-dat4raw = CSV.read(datadir("exp_raw", "Simtra_Rp", "Suc_Cycle4.csv"), Table)
+dat4raw = CSV.read(datadir("exp_raw", "Simtra_Sucrose", "Suc_Cycle4.csv"), Table)
 dat4 = map(simtra_rename, dat4raw)
 
 t_end4 = identify_pd_end(dat4.t, dat4.pch_pir, Val(:onoff), window_width=391,  tmin=10u"hr",  tmax=85u"hr")
@@ -37,7 +37,7 @@ fitdat4 = ExpFitData(dat4.t,
 # ------------------------------
 # Cycle 6 according to publication naming
 
-dat6raw = CSV.read(datadir("exp_raw", "Simtra_Rp", "Suc_Cycle6.csv"), Table)
+dat6raw = CSV.read(datadir("exp_raw", "Simtra_Sucrose", "Suc_Cycle6.csv"), Table)
 dat6 = map(simtra_rename, dat6raw)
 filter!(x->x.t .> 0u"hr", dat6)
 
@@ -64,7 +64,7 @@ Tsh6 = RampedVariable(uconvert.(u"K", [-45, -45, -30]u"°C"), [1u"K/minute", 0.5
 
 # -------------------------------  
 # Cycle 5
-dat5raw = CSV.read(datadir("exp_raw", "Simtra_Rp", "Suc_Cycle5.csv"), Table)
+dat5raw = CSV.read(datadir("exp_raw", "Simtra_Sucrose", "Suc_Cycle5.csv"), Table)
 dat5 = map(simtra_rename, dat5raw)
 
 pch5 = RampedVariable(60u"mTorr")
@@ -86,7 +86,7 @@ fitdat5 = @df dat5 ExpFitData(:t,
 
 # -----------------
 # Cycle 5
-dat2raw = CSV.read(datadir("exp_raw", "Simtra_Rp", "Suc_Cycle2.csv"), Table)
+dat2raw = CSV.read(datadir("exp_raw", "Simtra_Sucrose", "Suc_Cycle2.csv"), Table)
 dat2 = map(simtra_rename, dat2raw)
 
 pch2 = RampedVariable(50u"mTorr")
@@ -109,7 +109,7 @@ fitdat2 = @df dat2 ExpFitData(:t,
 
 # -----------------
 # Cycle 1, high temperature
-dat1raw = CSV.read(datadir("exp_raw", "Simtra_Rp", "Suc_Cycle1.csv"), Table)
+dat1raw = CSV.read(datadir("exp_raw", "Simtra_Sucrose", "Suc_Cycle1.csv"), Table)
 dat1 = map(simtra_rename, dat1raw)
 # @df dat1 exptfplot(:t, :T1, :T2, :T3)
 # @df dat1 plot!(:t, :Tsh_i, xlim=(0, 20), ylim=(-40, -20))

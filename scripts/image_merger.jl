@@ -51,8 +51,8 @@ prefixes = Dict(
     dirs[2] => ["1_top_center", "1_top_right", "2_top_center", "2_top_right", "6_top_right", "6_top_left"],
     dirs[3] => ["1_mid_top", "2_left", "2_mid_top", "4_mid", "5_mid", "5_right", "6_mid", "6_right"],
 )
-im1ex = load(datadir("exp_raw", dirs[1], readdir(datadir("exp_raw", dirs[1]))[3]))
-im2ex = load(datadir("exp_raw", dirs[1], readdir(datadir("exp_raw", dirs[1]))[4]))
+im1ex = load(datadir("exp_raw", "Fulbright2025", dirs[1], readdir(datadir("exp_raw", "Fulbright2025", dirs[1]))[3]))
+im2ex = load(datadir("exp_raw", "Fulbright2025", dirs[1], readdir(datadir("exp_raw", "Fulbright2025", dirs[1]))[4]))
 @time mae(im1ex, im2ex)
 @time overlap_dist(im1ex, im2ex, 100)
 
@@ -68,7 +68,7 @@ for batch in dirs
         @info "Stitching images in $(batch) with prefix $(imset)" size(set)
         @time stitched = vert_stitch(set...; marking=false)
         save(datadir("exp_raw", batch, "$(imset)_stitched_image.tiff"), stitched)
-        save(datadir("exp_raw", "merged_SEM", fname), stitched)
+        save(datadir("exp_raw", "Fulbright2025", "merged_SEM", fname), stitched)
     end
 end
 # Special cases with manual fixups:
@@ -115,3 +115,4 @@ conditions = vcat(conditions_2, conditions_3, conditions_4, conditions_5)
 using CSV
 using CSVFiles
 safesave(datadir("exp_raw", "merged_SEM", "lyo_conditions.csv"),  conditions)
+safesave(datadir("exp_raw", "Fulbright2025", "SEM_lyo_conditions.csv"),  conditions)
