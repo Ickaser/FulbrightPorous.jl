@@ -287,17 +287,17 @@ C = 2e-1u"m^0.5"
 Rs = 0.5u"cm^2*Torr*hr/g"
 k0 = 1e-14u"1/s"
 
-pop1 = ParamObjPikal([
+pop1 = ParamObjPikal((
     (Rp_g, hf0, csolid, ρsolution),
     (Kv, A_v, A_p),
     (pch1, Tsh1),
-])
-pomc1 = ParamObjMC([
+))
+pomc1 = ParamObjMC((
     (hf0, csolid, ρsolution),
     (Kv, A_v, A_p),
     (pch1, Tsh1),
     (ConstPhysProp(k0), C, N, S, Rs)
-])
+))
 
 pop2 = @set pop1.Tsh = Tsh2
 pop3 = @set pop1.Tsh = Tsh3
@@ -313,19 +313,21 @@ pomc5 = @set pomc4.Tsh = Tsh5
 end
 
 
-cases = Table([ (name="1", pop=pop1, pomc=pomc1, fitdat=fitdat1, dat=dat1),
-                (name="2", pop=pop2, pomc=pomc2, fitdat=fitdat2, dat=dat2),
-                (name="3", pop=pop3, pomc=pomc3, fitdat=fitdat3, dat=dat3),
-                (name="4", pop=pop4, pomc=pomc4, fitdat=fitdat4, dat=dat4),
-                (name="5", pop=pop5, pomc=pomc5, fitdat=fitdat5, dat=dat5),
-                (name="7", pop=pop7, pomc=pomc7, fitdat=fitdat7, dat=dat7),
+cases = Table([ (name="1", pop=pop1, pomc=pomc1, fitdat=fitdat1, dat=dat1, t_end=t_end1),
+                (name="2", pop=pop2, pomc=pomc2, fitdat=fitdat2, dat=dat2, t_end=t_end2),
+                (name="3", pop=pop3, pomc=pomc3, fitdat=fitdat3, dat=dat3, t_end=t_end3),
+                (name="4", pop=pop4, pomc=pomc4, fitdat=fitdat4, dat=dat4, t_end=t_end4),
+                (name="5", pop=pop5, pomc=pomc5, fitdat=fitdat5, dat=dat5, t_end=t_end5),
+                (name="7", pop=pop7, pomc=pomc7, fitdat=fitdat7, dat=dat7, t_end=t_end7),
                 ])
 
 trans_Rp = Rp_transform_basic(0.01u"cm^2*Torr*hr/g", 14u"cm*Torr*hr/g", 1e0u"1/cm")
-obj_Rpf = OptimizationFunction((x,y)->obj_pd(x,y,tweight=1e-1, badprms=x->x.Rp.R0<1e-4u"cm^2*Torr*hr/g"), AutoForwardDiff(chunksize=3))
+obj_Rpf = OptimizationFunction((x,y)->obj_pd(x,y;
+    weights=loss_weighting(t=1e-1u"hr^-2"), badprms=x->x.Rp.R0<1e-4u"cm^2*Torr*hr/g"), AutoForwardDiff(chunksize=3))
 # obj_Rpf = OptimizationFunction(obj_pd, AutoForwardDiff(chunksize=3))
 
-obj_npf = OptimizationFunction((x,y)->LyoPronto.objn_pd(x,y,tweight=1e-1, badprms=x->x.Rp.R0<1e-4u"cm^2*Torr*hr/g"), AutoForwardDiff())
+obj_npf = OptimizationFunction((x,y)->LyoPronto.objn_pd(x,y;
+    weights=loss_weighting(t=1e-1u"hr^-2"), badprms=x->x.Rp.R0<1e-4u"cm^2*Torr*hr/g"), AutoForwardDiff())
 
 rp123 = @time solve(OP(obj_npf, fill(0.0, 3), (trans_Rp, cases.pop[1:3], cases.fitdat[1:3])), optalg;)
 
@@ -395,8 +397,8 @@ sigma_nt = FulbrightPorous.sigmoid_transform_bounded(1e-10u"s^-1", 1e-10u"s^-1",
 # trans_myega = merge(porous_nt, myega_nt)
 trans_sigma = merge(porous_nt, sigma_nt)
 
-# objn_myega(fitprm, pf) = objn_mc(fitprm, (trans_myega, pf...), tweight=1e-2)
-obj_mc(fitprm, tpf) = objn_pd(fitprm, tpf; badprms=FulbrightPorous.badNS, tweight=1e-2)
+# objn_myega(fitprm, pf) = objn_mc(fitprm, (trans_myega, pf...), )
+obj_mc(fitprm, tpf) = objn_pd(fitprm, tpf; badprms=FulbrightPorous.badNS, weights=loss_weighting(t=1e-2u"hr^-2"))
 objf_mc = OptimizationFunction(obj_mc, AutoForwardDiff(chunksize=4))
 objf_mc(rand(7), (trans_myega, pass123...))
 

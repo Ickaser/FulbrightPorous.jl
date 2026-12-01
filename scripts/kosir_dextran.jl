@@ -59,12 +59,12 @@ Rs = 0.5u"cm^2*Torr*hr/g"
 k0 = 0.0u"1/s"
 
 po_base = ParamObjPikal(Rp_g, hf0, cbase, ρsolution, Kshf_g, Av, Ap, pch, Tsh) 
-pomc_base = ParamObjMC([
+pomc_base = ParamObjMC((
     (hf0, cbase, ρsolution),
     (Kshf_g, Av, Ap),
     (pch, Tsh),
     (ConstPhysProp(k0), C, N, S, Rs)
-])
+))
 end
 
 cases = Table(data, (;t_end, csolid))

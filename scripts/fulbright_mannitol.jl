@@ -97,17 +97,17 @@ C = 2e-1u"m^0.5"
 Rs = 0.5u"cm^2*Torr*hr/g"
 k0 = 1e-14u"1/s"
 
-pop1 = ParamObjPikal([
+pop1 = ParamObjPikal((
     (Rp_g, hf0, csolid, ρsolution),
     (Kv, A_v, A_p),
     (pch1, Tsh1),
-])
-pomc1 = ParamObjMC([
+))
+pomc1 = ParamObjMC((
     (hf0, csolid, ρsolution),
     (Kv, A_v, A_p),
     (pch1, Tsh1),
     (ConstPhysProp(k0), C, N, S, Rs)
-])
+))
 
 Tsh2 = RampedVariable(uconvert.(u"K", [-45.0, 10]u"°C"), 0.5u"K/minute")
 pop2 = @set pop1.Tsh = Tsh2
@@ -124,7 +124,7 @@ cases = Table([ (name="1", pop=pop1, pomc=pomc1, fitdat=fitdat1, dat=dat1),
 ])
 
 trans_Rp = Rp_transform_basic(1.4u"cm^2*Torr*hr/g", 16.0u"cm*Torr*hr/g", 1e-2u"1/cm")
-obj_Rpf = OptimizationFunction((x,y)->obj_pd(x,y,tweight=1e-1), AutoForwardDiff(chunksize=3))
+obj_Rpf = OptimizationFunction((x,y)->obj_pd(x,y,weights=loss_weighting(t=1e-1u"hr^-2")), AutoForwardDiff(chunksize=3))
 @time obj_Rpf([0.0, 1.0, 0.0], (trans_Rp, pop1, fitdat1))
 
 single_Rps = map(cases) do case
@@ -138,7 +138,7 @@ single_Rps = map(cases) do case
     return (opt=opt, sol_p=sol, Rp=Rp, hRps=hRps)
 end
 
-obj_n = OptimizationFunction((x,y)->LyoPronto.objn_pd(x,y,tweight=1e-1), AutoForwardDiff())
+obj_n = OptimizationFunction((x,y)->LyoPronto.objn_pd(x,y,weights=loss_weighting(t=1e-1u"hr^-2")), AutoForwardDiff())
 rp12 = @time solve(OP(obj_n, fill(0.0, 3), (trans_Rp, cases.pop[1:2], cases.fitdat[1:2])), optalg;)
 
 cases_Rps = Table(cases, single_Rps)

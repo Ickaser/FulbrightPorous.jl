@@ -185,17 +185,17 @@ C = 2e-1u"m^0.5"
 Rs = 0.5u"cm^2*Torr*hr/g"
 k0 = 1e-14u"1/s"
 
-pop1 = ParamObjPikal([
+pop1 = ParamObjPikal((
     (Rp_g, hf0, csolid, ρsolution),
     (K_shf, A_v, A_p),
     (pch1, Tsh1),
-])
-pomc1 = ParamObjMC([
+))
+pomc1 = ParamObjMC((
     (hf0, csolid, ρsolution),
     (K_shf, A_v, A_p),
     (pch1, Tsh1),
     (ConstPhysProp(k0), C, N, S, Rs)
-])
+))
 end
 
 function new_Tp(po, Tsh, pch)
@@ -296,7 +296,7 @@ pass17 = make_mcpass([1, 7])
 
 myega_scale = (1e10u"s^-1", 1.6e3u"K", 1e2u"K")
 k_f_myega(vec) = MYEGA_k((exp.(vec).*myega_scale))
-objn_myega(fitprm, pf) = objn_mc(fitprm, (pf..., k_f_myega), tweight=1e-1)
+objn_myega(fitprm, pf) = objn_mc(fitprm, (pf..., k_f_myega), weights=loss_weighting(t=1e-1u"hr^-2"))
 objnf_myega = OptimizationFunction(objn_myega, AutoForwardDiff())
 lb_myega = vcat(fill(0.0, 4), fill(-100, 3))
 ub_myega = vcat(fill(Inf, 4), fill( 100, 3))
@@ -307,7 +307,7 @@ function k_f_sigm(vec)
     p4 = vec[4]*u"K" + sigm_scale[4]
     Sigmoid_k(p123..., p4)
 end
-objn_sigm(fitprm, pf) = objn_mc(fitprm, (pf..., k_f_sigm), tweight=1e-1)
+objn_sigm(fitprm, pf) = objn_mc(fitprm, (pf..., k_f_sigm), weights=loss_weighting(t=1e-1u"hr^-2"))
 objnf_sigm = OptimizationFunction(objn_sigm, AutoForwardDiff())
 lb_sigm = vcat(fill(0.0, 4), fill(-30, 4))
 # lb_sigm[8] = -30

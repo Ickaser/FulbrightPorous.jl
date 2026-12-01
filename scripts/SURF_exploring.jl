@@ -102,17 +102,17 @@ Kshf_g = ConstPhysProp(15.0u"W/m^2/K")
 csolid = 0.05u"g/mL"
 ρsolution = 1u"g/mL"
 
-pop = ParamObjPikal([
+pop = ParamObjPikal((
     (Rp_g, hf0, csolid, ρsolution),
     (Kshf_g, Av, Ap),
     (pch, Tsh),
-])
+))
 end
 
 man_pdfit
 
 
-obj_npf = OptimizationFunction((x,y)->objn_pd(x,y,tweight=1e-2), AutoForwardDiff(chunksize=5))
+obj_npf = OptimizationFunction((x,y)->objn_pd(x,y,weights=loss_weighting(t=1e-2u"hr^-2")), AutoForwardDiff(chunksize=5))
 obj_npf(fill(0.0, 13), (transform_4R1K, pop, man_pdfit))
 
 OP = OptimizationProblem(obj_npf, fill(0.0, 13), (transform_4R1K, pop, man_pdfit))

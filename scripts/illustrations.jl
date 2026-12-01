@@ -163,11 +163,11 @@ fillvol = 2u"mL"
 hf0 = fillvol/A_p |> u"cm"
 csolid = 0.05u"g/mL"
 ρsolution = 1u"g/mL"
-pop2 = ParamObjPikal([
+pop2 = ParamObjPikal((
     (Rp2, hf0, csolid, ρsolution),
     (Kv, A_v, A_p),
     (pch2, Tsh2),
-])
+))
 model2 = solve(ODEProblem(pop2), Rodas3())
 model2.t .+= ustrip(u"hr", dat2full.t[findfirst(x->x==4, dat2full.phase)])
 end

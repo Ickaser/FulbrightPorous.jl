@@ -104,10 +104,10 @@ lRp_mat1 = [
 # Digitized with x and y switched, accidentally, so fix that in the table
 lRp_1 = Table(map(x->(l=x[2]*u"cm", Rp=x[1]*1e5u"m/s"), eachrow(lRp_mat1)))
 # @df lRp_1 scatter(:l, :Rp)
-po_1p = ParamObjPikal([
+po_1p = ParamObjPikal((
     (Rp_t1, hf0, csolid, ρsolution),
     (Kv, Av, Ap),
-    (pch1, Tsh1)])
+    (pch1, Tsh1)))
 
 
 # --------------------
@@ -122,10 +122,10 @@ Tsh2 = RampedVariable([-40, -20]u"°C".|>u"K", 1u"K/minute")
 @df dat2b plot(:t, :Tsh, xlim=(-2, 10), ylim=(-50, -18))
 plot!(Tsh2)
 
-po_2p = ParamObjPikal([
+po_2p = ParamObjPikal((
     (Rp_t2, hf0, csolid, ρsolution),
     (Kv, Av, Ap),
-    (pch2, Tsh2)])
+    (pch2, Tsh2)))
 
 lRp_mat2 = [
 0.4455958549222799 0.4276816608996541
@@ -165,10 +165,10 @@ Tsh3 = RampedVariable([-43, -20, -30, -25]u"°C".|>u"K", [1, -0.5, 1]u"K/minute"
 # @df dat3b plot(:t, :Tsh, xlim=(-2, 10), ylim=(-50, -15))
 # plot!(Tsh3)
 
-po_3p = ParamObjPikal([
+po_3p = ParamObjPikal((
     (Rp_t3, hf0, csolid, ρsolution),
     (Kv, Av, Ap),
-    (pch3, Tsh3)])
+    (pch3, Tsh3)))
 
 
 
