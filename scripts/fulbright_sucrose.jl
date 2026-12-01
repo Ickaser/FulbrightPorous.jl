@@ -342,7 +342,7 @@ single_Rps = map(cases) do case
         [1.0, 1.0, 1.0]
     end
     @time opt = solve(OP(obj_Rpf, u0, (trans_Rp, pop, fitdat)), optalg)#, g_tol=1e-6)
-    # nls_f = NonlinearFunction(fitdat; tweight=1e-2)
+    # nls_f = NonlinearFunction(fitdat; weights=loss_weighting(t=1e-2))
     # @time opt = solve(NonlinearLeastSquaresProblem(nls_f, u0, p=(trans_Rp, pop, fitdat)), LevenbergMarquardt(), reltol=1e-6)
     !SciMLBase.successful_retcode(opt.retcode) && @warn "Unsuccessful fit!!" name 
     Rp = transform(trans_Rp, opt.u).Rp
@@ -361,7 +361,7 @@ pls = map(cases_Rps) do case
     plot!(case.fitdat, title=case.name, nmarks=15)
     modconvtplot!(case.sol_p)
     plot!(legend = :bottomright)
-    # plot!(case.pop.Tsh, tmax=case.fitdat.t_end, c=:black, label=L"T_\mathrm{sh}")
+    # plot!(case.pop.Tsh, tmax=case.t_end, c=:black, label=L"T_\mathrm{sh}")
     return plT
 end
 plot(pls..., layout=(3,2), size=(800, 1000))
@@ -400,9 +400,10 @@ trans_sigma = merge(porous_nt, sigma_nt)
 # objn_myega(fitprm, pf) = objn_mc(fitprm, (trans_myega, pf...), )
 obj_mc(fitprm, tpf) = objn_pd(fitprm, tpf; badprms=FulbrightPorous.badNS, weights=loss_weighting(t=1e-2u"hr^-2"))
 objf_mc = OptimizationFunction(obj_mc, AutoForwardDiff(chunksize=4))
-objf_mc(rand(7), (trans_myega, pass123...))
+objf_mc(rand(8), (trans_sigma, pass123...))
 
-p0_sigma = [-1, 0, -1, 0.1, 0, 3, -1.5, 1.0]
+p0_sigma = [-1, 0, -1, 0.1, -3, 3, -2.5, -3.0]
+p0_sigma = zeros(8) 
 
 ## Alternate analyses
 @time opt123sigm = solve(OP(objf_mc, p0_sigma, (trans_sigma, pass123...)), optalg)
@@ -479,10 +480,10 @@ errs = Table(map(cases_both) do case
     errf = (model, tweight)->obj_expT(model, case.fitdat; tweight)
     PBM_T = sqrt(errf(PBM, 0))*u"K"
     PP_T = sqrt(errf(PP, 0))*u"K"
-    t_end_est = ustrip(u"hr", sum(case.fitdat.t_end)/2)
+    t_end_est = ustrip(u"hr", sum(case.t_end)/2)
     PBM_t = sqrt(errf(PBM, 1) - errf(PBM, 0))/t_end_est
     PP_t = sqrt(errf(PP, 1) - errf(PP, 0))/t_end_est
-    @info "check" case.name PBM_t PBM.t[end] case.fitdat.t_end
+    @info "check" case.name PBM_t PBM.t[end] case.t_end
     return (;name=case.name, PBM_T, PP_T, PBM_t, PP_t)
 end)
 
@@ -542,7 +543,7 @@ e1 = @df errs[err_permute] groupedbar(errnames[err_permute], [:PBM_T :PP_T], lab
 e2 = @df errs[err_permute] groupedbar(errnames[err_permute], [:PBM_t :PP_t], label=["PBM" "Pikal fit"], ylabel=L"$t$ rel. error", c=[2 3], lw=1, ylim=(0,0.15))
 # Mark that 10%@-30 is way above plot limit
 big_err = string(round(errs[5].PBM_t, digits=2))
-annotate!(e2, 5.25, 0.15, "↑ $big_err", font(14, :left, "Computer Modern"))
+Plots.annotate!(e2, 5.22, 0.15, "↑ $big_err", font(14, :left, "Computer Modern"))
 pls_T1 = map(cases_both[1:3]) do case
     pl = blankplot_hrC(legend=:outerright, ylabel="T", xlabel="Time")
     plot!(case.fitdat, nmarks=10, markeralpha=0.8)
@@ -550,6 +551,7 @@ pls_T1 = map(cases_both[1:3]) do case
     plot!(title="5%, \n " * L"T_\mathrm{sh} = " * replace(string(Tsh), " "=>""))
     modconvtplot!(case.sol_mc, case.sol_p, c=[2 3], linealpha=0.7, labels=["PBM" "Pikal fit"])
     plot!(xlim=(0, 15.5), ylim=(-40, -30))
+    plot!(yticks=[-40, -35, -32, -30])
     return pl
 end
 pls_T2 = map(cases_both[4:5]) do case
@@ -560,6 +562,7 @@ pls_T2 = map(cases_both[4:5]) do case
     modconvtplot!(case.sol_mc, case.sol_p, c=[2 3], linealpha=0.7,labels=["PBM" "Pikal fit"])
     # plot!(xlim=(0, 65), ylim=(-40, -30))
     plot!(ylim=(-40,-30))
+    plot!(yticks=[-40, -35, -32, -30])
     return pl
 end
 pl_T3 = map(cases_both[6:6]) do case
@@ -570,14 +573,15 @@ pl_T3 = map(cases_both[6:6]) do case
     modconvtplot!(case.sol_mc, case.sol_p, c=[2 3], linealpha=0.7, labels=["PBM" "Pikal fit"])
     # plot!(xlim=(0, 65), ylim=(-40, -30))
     plot!(ylim=(-40,-30))
+    plot!(yticks=[-40, -35, -32, -30])
     plot!(xlim=(0, 15.5))
     return pl
 end
 plot(pl_T3..., pls_T1..., pls_T2..., e1, e2, layout=@layout([grid(1,6){0.55h}; [_ grid(1,2){0.8w} _]]), size=(1200, 500))
-plot!(legend=:none, top_margin=20Plots.px, bottom_margin=20Plots.px)
+plot!(legend=:none, bottom_margin=5Plots.px)
 for i in [3,4,6]; plot!(subplot=i, ylabel="", yformatter=:none, left_margin=-15Plots.px); end
 for i in [2,5]; plot!(subplot=i, ylabel="",left_margin=-5Plots.px); end
-plot!(subplot=1, legend=(-0.1,-0.6), legendfontsize=12, left_margin=30Plots.px)
+plot!(subplot=1, legend=(-0.2,-0.8), legendfontsize=12, left_margin=30Plots.px)
 plot!(subplot=8, legend=(1.1,0.5), legendfontsize=12)
 end
 savefig(plotsdir("fulbright_allsucrose_T.svg"))
@@ -585,7 +589,7 @@ savefig(plotsdir("fulbright_allsucrose_T.svg"))
 
 begin
 plot(u"°C", u"s^-1", xlabel="Temperature", ylabel="Rate", yscale=:log10, unitformat=:square)
-Tran = (range(-40u"°C", -30u"°C", step=0.1u"K")) .|> u"K"
+Tran = (range(-45u"°C", -25u"°C", step=0.1u"K")) .|> u"K"
 for fit in fits
     # @info "check" fit.kf.(Tran) fit.cases fit.kf
     fit.kf isa Sigmoid_k && plot!(Tran, fit.kf.(Tran), label="$(fit.k_type), $(fit.cases)")
@@ -595,7 +599,7 @@ end
 # plot!(Tran, transform(myega_nt, zeros(3)).k_f.(Tran), label="MYEGA, def")
 # plot!(Tran, transform(sigma_nt, zeros(4)).k_f.(Tran), label="Sigmoid, def")
 # plot!(ylim=(1e-16, 1e-5), legend=:bottomright)
-plot!(legend=:bottomright)
+plot!(legend=:topleft)
 end
 
 l = range(0u"cm", hf0, length=100)
@@ -605,7 +609,7 @@ kind = :stats
 cs = palette(:Oranges_7)[[3,5,7]]
 markercs = palette(:Oranges_7)[[1,4,7]]
 markers = [:circle :square :utriangle]
-plot(layout=@layout([grid(3,1) a{0.65w}]), size=(800,400))
+plot(layout=@layout([grid(3,1) a{0.65w}]), size=(800,500))
 for (i, case) in enumerate(cases_both[listed_cases])
     Tsh = round(typeof(1u"degC"), case.pop.Tsh(Inf*u"s"))
     for j in 1:4
@@ -637,7 +641,7 @@ end
 # poreevolplot!(cases_both[3].sol_mc, label="PBM 3, 1&2&3"; marker=:d, kind)
 # poreevolplot!(cases_both[6].sol_mc, label="PBM 7, 7"; marker=:utriangle, kind)
 # plot!(subplot=1, xlabel="", yticks=(0:1e9:3e9, string.(0:3, " " ) .* L"\times10^9"), ylim=(0,3e9), left_margin=20Plots.px, bottom_margin=-10Plots.px)
-plot!(subplot=1, xlabel="", yscale=:log10, ylim=(5e6, 3e9))
+plot!(subplot=1, xlabel="", yscale=:identity, ylims=(0, 1.3e6), yticks=(0:4e5:1.2e6), yformatter=x->latexify(x;fmt=FancyNumberFormatter(2, "\\times")), )
 plot!(subplot=2, xlabel="", ylims=(0, Inf), left_margin=35Plots.px, ywiden=1.1, bottom_margin=-10Plots.px, )
 plot!(subplot=3, ylims=(0, Inf), ywiden=1.1, bottom_margin=20Plots.px)
 plot!(subplot=4, yunitformat=latexify, ylabel="R_p", legend=:outerright, legendfontsize=10, bottom_margin=20Plots.px)
@@ -663,7 +667,7 @@ savefig(plotsdir("fulbright_suc_moments.pdf"))
 # savefig(plotsdir("fulbright_sucrose_Rp.svg"))
 # savefig(plotsdir("fulbright_sucrose_Rp.pdf"))
 
-# timedistplot(cases_both[5].sol_mc; ywiden=false, scale=:log10, disttype=:beta, legend=:outerright)
+timedistplot(cases_both[5].sol_mc; ywiden=false, scale=:log10, disttype=:lognormal, legend=:outerright)
 begin
 plot(u"μm^3", NoUnits, ywiden=false, ylabel="Approx. Prob. Dens.", xlabel="Pore Size", unitformat=latexify)
 for case in cases_both[[1, 2, 3, 6, 4, 5]]
@@ -684,75 +688,3 @@ res_fit = cases_both[4].sol_mc.prob.p
 res_fit = cases_both[6].sol_mc.prob.p
 @info "Best fit params, 7:" res_fit.N res_fit.S res_fit.C res_fit.Rs res_fit.k_f
 
-
-## MCMC
-
-
-
-# function eval_about_myega(new, opt, pass)
-#     objn_myega(new .* opt.u, pass)
-# end
-# function eval_many(ranges...)
-#     ndims = length(ranges)
-#     eval_points = [[u..., fill(1.0, 7-ndims)...] for u in Iterators.product(ranges...)]
-#     eval_about_myega.(eval_points, [opt123myega], [pass123])
-# end
-
-# # spread = [[exp(i), exp(j), fill(1.0,5)...] for i in -5:5, j in -5:5]
-
-# integ_dims(dims...) = dropdims(sum(probs, dims=dims), dims=dims)
-# # @time sqerrs = eval_about_myega.(spread, [opt123myega], [pass123])
-# begin
-# Nr = range(-30, 40, length=11)
-# Sr = range(-16, 16, length=12)
-# Cr = range(-10, 20, length=5)
-# Rsr = range(-2, 10, length=4)
-# @time sqerrs = eval_many(Nr, Sr, Cr, Rsr)
-# minsqerr = minimum(filter(!isnan, sqerrs)) 
-# opt123myega.minimum
-# probs = exp.(-map(x->(isnan(x) ? Inf : x-minsqerr), sqerrs))
-# probs ./= sum(probs)
-# end;
-# # contourf(sqerrs[:,:,1,1], cmap=:thermal, lw=0)
-
-# ## Bayesian, Turing
-# using Turing
-
-# @model function myega_posterior(opt, pass)
-
-#     Nfac ~ LogUniform(1e-15, 1e20)
-#     Sfac ~ LogUniform(1e-6, 1e6)
-#     Cfac ~ LogUniform(1e-5, 1e10)
-#     Rfac ~ LogUniform(1e-1, 1e5)
-#     kfac ~ LogUniform(1e-3, 1e3)
-#     Kfac ~ LogUniform(1e-3, 1e3)
-#     θfac ~ LogUniform(1e-3, 1e3)
-
-#     prmfacs = [Nfac, Sfac, Cfac, Rfac, kfac, Kfac, θfac]
-#     sqerr = eval_about_myega(prmfacs, opt, pass)
-
-#     if !isnan(sqerr)
-#         Turing.@addlogprob! -sqerr
-#     else
-#     #     # @info "check" newpo.N.val newpo.S.val newpo.C.val newpo.Rs.val sol.t[end] sol[1,end]
-#         Turing.@addlogprob! -Inf
-#     end
-# end
-
-# case123_model = myega_posterior(opt123myega, pass123);
-
-# nthreads = 1
-# init_set = [exp.(rand(7).-0.5) for i in 1:nthreads]
-# @time smallsamp = sample(case123_model, NUTS(), MCMCThreads(), 50, nthreads, initial_params=init_set)
-# nthreads = 4
-# init_set = [exp.(rand(7).-0.5) for i in 1:nthreads]
-# samp_alg = NUTS(100, 0.65; init_ϵ=0.01)
-# @time samp = sample(case123_model, samp_alg, MCMCThreads(), 500, nthreads, initial_params=init_set)
-
-# safesave(datadir("exp_pro", "fulbright123_myega_sampling.jld2"), @strdict smallsamp samp )
-
-# @unpack samp = load(datadir("exp_pro", "fulbright123_myega_sampling.jld2"))
-# plot(samp, yscale=:log10)
-
-
-# @time bigsamp = sample(case123_model, NUTS(), MCMCThreads(), 2000, nthreads, initial_params=init_set)
