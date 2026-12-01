@@ -1,0 +1,26 @@
+user: Isaac S Wheeler
+# Lyophilizer: LyoStar, REVO, MicroFD, or LabConco
+lyophilizer: MicroFD
+# Vial size and count in the run
+containers:
+  type: Amber 10mL
+  count: 19
+fill: 2.0 # Fill in mL
+concentration: 0.05 # Solids content, in g/mL (e.g. .05 means 5%)
+formulation: Sucrose
+# Controlled ice nucleation
+CIN: false
+# Annealing after freezing
+annealing: false
+# Freeze-thaw cycle only
+freezethaw: false
+# Include RF heating details, as necessary.
+RF: false
+closed loop: false
+comments: 'First cycle. Probably low temp? '
+
+timestamp: 2025-01-30 20:53
+original filenames:
+- C:/Users/iwheeler/OneDrive - purdue.edu/Documents/LyoResearch/FulbrightPores/data/exp_raw/Fulbright2025/Data-1-20-25-Run-1.csv
+start date: 2025-01-20
+project: Fulbright

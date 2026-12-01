@@ -3,16 +3,23 @@
 ################################################################################
 
 # Folders to ignore - files may be too large, too many, etc. NOTE: EDIT IF NEEDED.
-/data
+/data/exp_pro
 /videos
 /slides
-/plots
 /notebooks
 /manuscript
 /_research
 /photos
 /.vscode
 
+# Generated plots
+/plots
+/plots
+/plots
+# Unnecessary to commit
+*.pdf
+*.tar
+*.zip
 # A file I frequently use in debugging external package issues
 */mwe.jl
 

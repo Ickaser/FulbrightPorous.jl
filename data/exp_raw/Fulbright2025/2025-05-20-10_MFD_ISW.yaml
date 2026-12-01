@@ -1,0 +1,27 @@
+user: Isaac S Wheeler
+# Lyophilizer: LyoStar, REVO, MicroFD, or LabConco
+lyophilizer: MicroFD
+# Vial size and count in the run
+containers:
+  type: Amber 10mL
+  count: 19
+fill: 2.0 # Fill in mL
+concentration: 0.05 # Solids content, in g/mL (e.g. .05 means 5%)
+formulation: Sucrose
+# Controlled ice nucleation
+CIN: true
+# Annealing after freezing
+annealing: false
+# Freeze-thaw cycle only
+freezethaw: false
+# Include RF heating details, as necessary.
+RF: false
+closed loop: false
+comments: 'Thermocouples 1 and 2 in middle ring of 6 vials, 3 and 4 in outer ring
+  of 12 vials '
+
+timestamp: 2025-05-21 14:07
+original filenames:
+- C:/Users/iwheeler/OneDrive - purdue.edu/Documents/01_Projects/FulbrightRawData/Data-5-20-25-Run-2.csv
+start date: 2025-05-20
+project: Fulbright

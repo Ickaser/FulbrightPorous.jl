@@ -1,0 +1,27 @@
+user: Anna Huang
+# Lyophilizer: either LyoStar, REVO, or MicroFD
+lyophilizer: MicroFD
+# Vial size and count in the run
+containers:
+  type: SiO2 10mL
+  count: 19
+fill: 3.0 # Fill in mL
+concentration: 0.05 # Solids content, in w/v % (e.g. .05g/mL w
+formulation: Mannitol 5%
+# Controlled ice nucleation
+CIN: false
+# Annealing after freezing
+annealing: true
+# Freeze-thaw cycle only
+freezethaw: false
+# Include RF heating details, as necessary.
+RF: false
+closed loop: false
+# freezethaw:
+comments: 'uncontrolled nucleation and annealing '
+
+timestamp: 2024-05-30 12:50
+original filenames:
+- C:/OptiDry/Logs/Run Logging/Data-5-28-24-Run-1.csv
+start date: 2024-05-28
+project: Micro ct

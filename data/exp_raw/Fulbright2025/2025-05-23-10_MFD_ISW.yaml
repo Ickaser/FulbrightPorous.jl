@@ -1,0 +1,26 @@
+user: Isaac S Wheeler
+# Lyophilizer: LyoStar, REVO, MicroFD, or LabConco
+lyophilizer: MicroFD
+# Vial size and count in the run
+containers:
+  type: Amber 10mL
+  count: 19
+fill: 2.0 # Fill in mL
+concentration: 0.05 # Solids content, in g/mL (e.g. .05 means 5%)
+formulation: Mannitol
+# Controlled ice nucleation
+CIN: false
+# Annealing after freezing
+annealing: true
+# Freeze-thaw cycle only
+freezethaw: false
+# Include RF heating details, as necessary.
+RF: false
+closed loop: false
+comments: 'TCs: 1, 2 in middle ring, 3, 4 in outer ring '
+
+timestamp: 2025-05-28 15:19
+original filenames:
+- C:/Users/iwheeler/OneDrive - purdue.edu/Documents/01_Projects/FulbrightRawData/Data-5-23-25-Run-1.csv
+start date: 2025-05-23
+project: Fulbright
