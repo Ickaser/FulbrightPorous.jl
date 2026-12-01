@@ -207,7 +207,7 @@ obj_Rpf = OptimizationFunction((x,y)->obj_pd(x,y, weights=loss_weighting(t=1e-2u
 # obj_Rpf = OptimizationFunction(obj_pd, AutoForwardDiff(chunksize=3))
 @time obj_Rpf([0.0, 1.0, 0.0], (trans_Rp, pop1, fitdat1))
 
-# obj_npf = OptimizationFunction((x,y)->objn_pd(x,y,tweight=1e-2), AutoForwardDiff(chunksize=3))
+# obj_npf = OptimizationFunction((x,y)->objn_pd(x,y,weights=loss_weighting(t=1e-2u"hr^-2")), AutoForwardDiff(chunksize=3))
 
 single_Rps = map(cases) do case
     (;name, pop, fitdat, dat) = case
@@ -246,7 +246,6 @@ pls = map(cases_Rps) do case
     plot!(ylim=(0, 10), legend = :bottomright)
     plot!(title="\$p_{ch}=\\mathrm{$(case.pop.pch(Inf*u"s")|>u"mTorr")}\$,\n \$T_{sh}=$(float(case.pop.Tsh(Inf*u"s")|>u"°C"))\$  ")
     plot!(top_margin=20Plots.px)
-    plot!(bottom_margin=15Plots.px)
     case.name ∈ ["1", "5"] && plot!(left_margin=20Plots.px)
     plot!(legend=:none)
     return plr
@@ -293,10 +292,6 @@ savefig(plotsdir("simtra_suc_Rp_overlay.svg"))
 #     subdat = filter(x->parse(Int, x.name)∈casenums, cases_Rps)
 #     (subdat.pop, subdat.fitdat)
 # end
-function make_mc_pass(casenums)
-    subdat = filter(x->parse(Int, x.name)∈casenums, cases)
-    (Tuple(subdat.pomc), Tuple(subdat.fitdat))
-end
 
 # rpfit_cases = Table(cases = [(1,), (2,), (4,), (5,), (6,), (1,6)],
 #         p0 = fill([0.5, -0.3, 0], 7),
@@ -340,7 +335,7 @@ trans_sigma = merge(porous_nt, sigma_nt)
 obj_nmc = OptimizationFunction((x,y)->objn_pd(x,y; badprms=FulbrightPorous.badNS, weights=loss_weighting(t=1e-2u"hr^-2")), AutoForwardDiff(chunksize=4))
 
 
-interp_guess = [-1.0, 1, 0, 0, -1, 0, 1, -2]
+interp_guess = [3.0, 1, 0, 0, -1, 0, 1, -2]
 # plot(u"°C", u"s^-1")
 # kineticplot!(transform(trans_interp, interp_guess),  label="Interp guess")
 myega_guess = [0.1, 0.1, 0, 0, -10, 0, 0]
@@ -360,6 +355,11 @@ mcfit_cases = Table(cases = repeat([(1,), (6,), (1, 6), (1, 4, 6)], 3),
 #     prob = ODEProblem(newp)
 #     solve(prob, odealg_chunk4)
 # end
+
+function make_mc_pass(casenums)
+    subdat = filter(x->parse(Int, x.name)∈casenums, cases)
+    (Tuple(subdat.pomc), Tuple(subdat.fitdat))
+end
 
 mcfits = map(mcfit_cases) do case
     sol = @time solve(OP(obj_nmc, case.p0, (case.trans, make_mc_pass(case.cases)...)), optalg;)
@@ -470,7 +470,7 @@ pls = map(cases_Rps[permute], ) do case
     lab_Tsh = ustrip(u"degC",case.pop.Tsh(Inf*u"hr")) |> Int
     title =L"p_\mathrm{ch}=%$(latexify(lab_pch, env=:raw))"*"\n"*L"$T_\mathrm{sh}=%$(lab_Tsh) ^\circ C$"
     
-    plot!(;top_margin=20Plots.px, title)
+    plot!(;top_margin=0Plots.px, title)
     # nmarks = Int(ustrip(u"hr", case.t_end[1]) ÷ 8)
     # nmarks = round(Int, case.fitdat.t[case.fitdat.Tf_iend][1] / case.fitdat.t_end[2]*10)
     nmarks = 8
@@ -503,17 +503,18 @@ plot(pls..., Terr, terr,
 # plot!(subplot=5, ymirror=true)
 plot!(subplot=1, legend=(-0.3, -0.75), legendfontsize=12,)
 # plot!(subplot=1, legend=:bottom, legendfontsize=12,)
-plot!(subplot=1, bottom_margin=25Plots.px)
-plot!(subplot=6, legend=:none)
+plot!(subplot=1, bottom_margin=15Plots.px)
+for i in 6:7; plot!(subplot=i, top_margin=-25Plots.px); end
+plot!(subplot=6, legend=:none, )
 plot!(subplot=7, legend=(1.1, 0.6), legendfontsize=12,)
 end
 savefig(plotsdir("simtra_suc_fitval.svg"))
 # no PDF because takes a little manual tweaking for a good legend
 
 function condlabel(pop)
-    lab_pch = pop.pch(Inf*u"s") |> u"mTorr"
+    lab_pch = latexify(pop.pch(Inf*u"s") |> u"mTorr", env=:raw, fmt=FancyNumberFormatter(2))
     lab_Tsh = ustrip(u"degC",pop.Tsh(Inf*u"s")) |> Int
-    return L"p_\mathrm{ch}=%$(latexify(lab_pch, env=:raw))"*"\n"*L"$T_\mathrm{sh}=%$(lab_Tsh) ^\circ C$"
+    return L"p_\mathrm{ch}=%$(lab_pch)"*"\n"*L"$T_\mathrm{sh}=%$(lab_Tsh) ^\circ C$"
 end
 
 begin
@@ -551,7 +552,7 @@ pls = map(cases_Rps[permute], colors[permute]) do case, casec
     lab_Tsh = ustrip(u"degC",case.pop.Tsh(Inf*u"hr")) |> Int
     title =L"p_\mathrm{ch}=%$(latexify(lab_pch, env=:raw))"*"\n"*L"$T_\mathrm{sh}=%$(lab_Tsh) ^\circ C$"
     
-    plot!(;top_margin=20Plots.px, title)
+    plot!(;top_margin=10Plots.px, title)
     nmarks = 8
     plot!(case.fitdat, nmarks=nmarks, c=casec)
     modconvtplot!(case.sol_p, label="Pikal fit", c=modcs[2])
@@ -581,6 +582,47 @@ plot!(subplot=7, legend=(1.12, 0.5), legendfontsize=12,)
 end
 savefig(plotsdir("simtra_suc_fitval_poster2.svg"))
 
+begin
+modcs = [2, 3]
+permute = [1, 5, 2, 3, 4]
+# labs = ["PBM fit to $(join(mcfit_cases[fitnum].cases, ", ", " & "))" ]
+labs = ["Case-by-Case Pikal fit" "PBM fit to 1 & 2 only"]
+caselabs = ["p$(ustrip(p))\nT$(Int(ustrip(T)))" for (p, T) in zip(errs.pch, errs.Tsh)]
+# caselabs = ["Train", "Train", "Test", "Test", "Test"]
+# Terr = groupedbar(errs.name, 
+plot()
+vspan!([0  1; 1  2], color=:gray, alpha=0.3, label="")
+Terr = groupedbar!(collect(0.5:1:4.5),
+    [errs.PPi_T[permute] errs.PBM_T[permute] ], c=modcs[[2 1]], 
+    label="", lw=1, 
+    xticks=(0.5:1:4.5, []),
+    # ylim=(0, 1.5), 
+    yticks=(0:0.5:1.5))
+plot!(ylabel=L"$T_\mathrm{f}$ error", yunitformat=:square, legend=:topleft)
+plot!(xgrid=false, xminorticks=2, xtickdir=:none, xminortickdir=:none, xminorgrid=true, minorgridalpha=0.1, ygridalpha=0.2)
+# plot!(xticks=(1:5, ""))
+# terr = groupedbar(errs.name, 
+plot()
+vspan!([0  1; 1  2], color=:gray, alpha=0.3, label="")
+terr = groupedbar!(
+    collect(0.5:1:4.5),
+    # caselabs,
+    # [errs.PBM_t errs.PPi_t errs.PP_t ], c=[2 3 4], 
+    xticks=(0.5:1:4.5, 1:5),
+    [errs.PPi_t[permute] errs.PBM_t[permute] ], c=modcs[[2 1]], 
+    label=labs, lw=1)
+plot!(xlabel="Experimental Case", ylabel="time rel. error", yunitformat=:square)
+plot!(xgrid=false, xminorticks=2, xtickdir=:none, xminortickdir=:none, xminorgrid=true, minorgridalpha=0.1, ygridalpha=0.2)
+plot!(yticks=(0:0.1:0.2))
+
+
+err_plot = plot(Terr, terr, layout=(2,1), size=(350,350))
+plot!(subplot=2, top_margin=30Plots.px)
+plot!(legend=(0.3, 1.3))
+
+end
+savefig(plotsdir("simtra_suc_graphicalabstract.svg"))
+
 
 begin
 porecolors = colormap("oranges")[[40, 55, 70, 80, 90]] # Chosen from among 100 colors
@@ -597,7 +639,7 @@ end
 # poreevolplot!(get_sol_mc(1, fitnum), label="PBM $(join(mcfit_cases[fitnum].cases, ", ", " & ")), Cycle 1", c=2, kind=:stats, marker=:circle)
 # poreevolplot!(get_sol_mc(2, fitnum), label="PBM $(join(mcfit_cases[fitnum].cases, ", ", " & ")), Cycle 2", c=2, kind=:stats, marker=:square)
 # poreevolplot!(get_sol_mc(6, fitnum), label="PBM $(join(mcfit_cases[fitnum].cases, ", ", " & ")), Cycle 6", c=2, kind=:stats, marker=:utriangle)
-plot!(subplot=1, ylim=(0, 1e8), yticks=0:5e7:2e8, xlabel="", yformatter=x->(string(Int(x/1e7))*" "*L"\times 10^8"), left_margin=20Plots.px)
+plot!(subplot=1, ylim=(0, 4e7), yticks=0:1e7:4e7, xlabel="", yformatter=x->latexify(x;fmt=FancyNumberFormatter(2,"\\times")), left_margin=20Plots.px)
 plot!(subplot=2, ylim=(0, 60), yticks=0:20:60, xlabel="")
 plot!(subplot=3, ylim=(0, 600), yticks=0:200:600)
 plot!(subplot=4, ylabel="R_p", yunitformat=latexify)
@@ -668,7 +710,7 @@ for (i, case, c) in zip([1,2,4,5,6], cases_Rps, colors)
 end
 scatter!([Inf], [Inf], label="TDLAS Estimation", c=:gray, marker=:circle, )
 plot!([Inf], [Inf], c=:gray, label="PBM Fit to hi-lo T", ls=:solid)
-plot!(size=(350, 300))
+plot!(size=(350, 350))
 end
 savefig(plotsdir("simtra_suc_Rp_PBM_overlay.svg"))
 
@@ -742,267 +784,3 @@ se ./ best_q
 # objf_sigm = OptimizationFunction(obj_kin_sigm, AutoForwardDiff())
 # obj_kin_sigm(p0_sigm,nothing)
 # opt_sigm = solve(NLSP(err_kin_sigm, p0_sigm), LevenbergMarquardt(), show_trace=Val(true))
-
-# # ---------------------
-# # MCMC samping with DynamicHMC
-# # Main issue with this approach: we need a log-Jacobian, but the transforms we define have dimensional 
-# # scaling that we cannot take the logarithm of
-# using LogDensityProblems, LogDensityProblemsAD, DynamicHMC, TransformedLogDensities
-# using ConcreteStructs, ConstructionBase
-# # Log likelihood function which takes a NamedTuple, after transformation:
-# @concrete terse struct MicrocollapseSampling
-#     pos
-#     fitdats
-#     saveats
-#     badprms
-# end
-# function MicrocollapseSampling(pos, fitdats, badprms)
-#     saveats = [ustrip.(u"hr", f.t) for f in fitdats]
-#     return MicrocollapseSampling(pos, fitdats, saveats, badprms)
-# end
-# function (s::MicrocollapseSampling)(new_params)
-#     !isnothing(s.badprms) && s.badprms(new_params) && return -Inf
-#     errs = map(s.fitdats, s.pos, s.saveats) do fitdat, po, saveat
-#         # This doesn't handle all possible cases covered by objn_pd: 
-#         # currently just assumes all cases are sharing parameters
-#         new_po = setproperties(po, new_params) 
-#         prob = ODEProblem(new_po; tspan=(0.0, 1000.0))
-#         sol = solve(prob, LyoPronto.odealg_chunk2; saveat)
-#         sqerr = obj_exp(sol, fitdat; weights=loss_weighting(t=1e-2u"hr^-2"))
-#     end
-#     return -sum(errs)
-# end
-
-# samp_prob = MicrocollapseSampling(make_mc_pass((1,6))..., FulbrightPorous.badNS)
-
-# likelihood = TransformedLogDensity(trans_sigma, samp_prob)
-
-# # Check that output works
-# samp0 = zeros(TransformVariables.dimension(trans_sigma))
-# @time samp_prob(transform(trans_sigma, samp0))
-# @time LogDensityProblems.logdensity(samp_prob, samp0) # This fails
-
-
-# ---------------------
-# MCMC sampling with Turing
-using Turing
-
-
-
-@model function sigma_likelihood(pomcs, fitdats, saveats)
-
-    Nv ~ LogUniform(1e-6, 1e0) # μm^-3
-    Sv ~ LogUniform(1e-16, 1e0) # cm^3
-    Cv ~ LogUniform(1e-2, 1e2) # m^(1//2)
-    Rv ~ LogUniform(1e-2, 1e0) # cm^2*Torr*hr/g
-    k0v ~ LogUniform(1e-14, 1e-10) # s^-1
-    kfv ~ LogUniform(1e-14, 1e-5) # s^-1
-    K1v ~ LogUniform(0.1, 10.0) # K
-    K2v ~ Uniform(216, 270) # K
-
-    # k_args = exp10.([kfac, Kfac, θfac]) .* fit_guess[5:7]
-    # allvals = [Nfac, Sfac, Cfac, Rfac, k0fac, kffac, K1fac, K2fac]
-    newps = (;
-        N = ConstPhysProp(Nv * u"μm^-3"),
-        S = ConstPhysProp(Sv * u"cm^3"),
-        C = Cv * sqrt(u"mm"),
-        Rs = Rv * u"cm^2*Torr*hr/g",
-        k_f = Sigmoid_k(
-            k0v * u"s^-1",
-            kfv * u"s^-1",
-            K1v * u"K",
-            K2v * u"K",
-        )
-    )
-
-    # if pf[2] isa ExpFitData
-    #     p = setproperties(pf[1], newps)
-    #     sol = solve(ODEProblem(p), odealg_chunk4)
-    #     sqerr = obj_expT(sol, pf[2], tweight=1e-2)
-    # else
-        sqerr = mapreduce(+, pomcs, fitdats, saveats) do pomc, fitdat, saveat
-            p = setproperties(pomc, newps)
-            # @info "check1" p.N
-            sol = solve(ODEProblem(p), odealg_chunk4; saveat)
-            # @info "check2" sol[end] sol.retcode
-            obj_exp(sol, fitdat; weights=loss_weighting(t=1e-2u"hr^-2"))
-        end
-    # end
-
-    if isfinite(sqerr)
-        Turing.@addlogprob! -sqerr
-    else
-    #     # @info "check" newpo.N.val newpo.S.val newpo.C.val newpo.Rs.val sol.t[end] sol[1,end]
-        Turing.@addlogprob! -Inf
-    end
-    return newps
-end
-
-
-mc16 = make_mc_pass((1, 6))
-case16_params = sigma_likelihood(mc16..., [ustrip.(u"hr", f.t) for f in mc16[2]])
-
-# Debugging and profiling to check if there are obvious performance gains to be had   
-smallalg = Turing.NUTS(10, 0.65)
-guess_params = (Nv = 1e-4, Sv = 1e-6, Cv = 5.0, Rv = 1e-1, k0v = 1e-13, kfv = 1e-10, K1v = 1.0, K2v = 250.0)
-init_single = [InitFromParams(guess_params)]
-
-# using Turing.DynamicPPL
-# using LogDensityProblems
-# ldf = LogDensityFunction(case16_params, getlogjoint_internal, LinkAll(); adtype=AutoForwardDiff(chunksize=4));
-# x = rand(ldf)
-# @time LogDensityProblems.logdensity_and_gradient(ldf, x)
-# DynamicPPL.DebugUtils.model_warntype(case16_params)
-# @profview for _ in 1:100; LogDensityProblems.logdensity_and_gradient(ldf, x); end
-# Turing.DynamicPPL.TestUtils.AD.run_ad(case16_params, AutoForwardDiff(); test=false, benchmark=true, params=init_single[1])
-
-# Runs in ~140s for 40 samples on my laptop
-smallsamp = @time sample(case16_params, smallalg, MCMCSerial(), 40, 1; initial_params=init_single, adtype=AutoForwardDiff(chunksize=8))
-
-
-# Runs in 400-600s on my laptop
-nthreads = 4
-init_set = [InitFromParams(guess_params) for i in 1:nthreads]
-smallsamp16 = @time sample(case16_params, smallalg, MCMCThreads(), 40, nthreads; initial_params = init_set, adtype=AutoForwardDiff(chunksize=8))
-
-# Runs in ~1.5hrs on laptop
-alg = NUTS(75, 0.65)
-samp16 = @time sample(case16_params, alg, MCMCThreads(), 500, nthreads; initial_params=init_set, adtype=AutoForwardDiff(chunksize=8))
-safesave(datadir("exp_pro", "case1-6_sampling.jld2"), @strdict smallsamp16 samp16 )
-
-
-samp16 = load(datadir("exp_pro", "case1-6_sampling.jld2"), "samp16")
-
-
-table = Table(map(eachindex(samp16[:log_density])) do i
-    (N = samp16[:Nv][i]*u"μm^-3",
-     S = samp16[:Sv][i]*u"cm^3",
-     C = samp16[:Cv][i]*sqrt(u"mm"),
-     Rs= samp16[:Rv][i]*u"cm^2*Torr*hr/g",
-     k0= samp16[:k0v][i]*u"s^-1",
-     kf= samp16[:kfv][i]*u"s^-1",
-     Θ = samp16[:K1v][i]*u"K",
-     Tact= samp16[:K2v][i]*u"K",
-     Nl =  log10(samp16[:Nv][i]),
-     Sl =  log10(samp16[:Sv][i]),
-     Cl =  log10(samp16[:Cv][i]),
-     Rsl=  log10(samp16[:Rv][i]),
-     k0l=  log10(samp16[:k0v][i]),
-     kfl = log10(samp16[:kfv][i]),
-     Θl  = log10(samp16[:K1v][i]),
-     Tactl=log10(samp16[:K2v][i]),
-     logprob = samp16[:log_density][i],
-     prob = exp(samp16[:log_density][i]),
-    )
-end )
-table = sort(table, by=x->x.logprob) # Least likely first
-α95 = table.logprob[length(table)÷20]
-α50 = table.logprob[length(table)÷2]
-
-
-vars = [:N, :S, :C, :Rs, :k0, :kf, :Θ, :Tact]
-
-best_u = mcfits[fitnum]
-bestfit = transform(trans_sigma, best_u)
-best_q = [bestfit.N.val, bestfit.S.val, bestfit.C, bestfit.Rs,
-        max(1e-14u"s^-1", bestfit.k_f.k0), bestfit.k_f.kf, bestfit.k_f.K1, bestfit.k_f.K2]
-
-begin
-ticks_dict = Dict(
-    :N => [1e-5, 1e-3, 1e-1],
-    :S => 10.0 .^ (-4:-4:-12),
-    :C => [1e0, 1e1, 1e2],
-    :Rs => [1e-2, 1e-1, 1e0],
-    :k0 => [1e-14, 1e-12, 1e-10],
-    :kf => [1e-12, 1e-9, 1e-6],
-    :Θ => [1e-1, 1e0, 1e1],
-    :Tact => 240:5:265,
-)
-
-plotsd = Dict{Tuple, Any}()
-plotsv = []
-cmap = cgrad(:isoluminant_cgo_70_c39_n256, rev=true, scale=:log)
-marker_z = table.logprob
-# cmap = cgrad(:redsblues, [0.5], categorical=true),
-# marker_z = table.logprob.>α50,
-for i in eachindex(vars)
-    for j in eachindex(vars)
-# for i in eachindex(vars)[begin:end-1]
-#     for j in eachindex(vars)[begin+1:end]
-
-        # if i == j
-        #     pl = histogram(
-        #         # getproperty(table, Symbol(vars[i])), 
-        #         getproperty(table, Symbol(vars[i], :l)), 
-        #         label=""
-        #         # xlabel="$(vars[i])", ylabel="Density",
-        #     )
-        #     # push!(plotsv, pl)
-        #     push!(plotsv, plot(showaxis=false, grid=false))
-        #     continue
-        # end
-        pl = scatter(getproperty(table, vars[j]), getproperty(table, vars[i]);
-            markeralpha=0.15, markerstrokewidth=0, 
-            colorbar_entry=false,
-            c = cmap,
-            marker_z,
-            xscale = (vars[j] ∈ [:Tact] ? :identity : :log10),
-            yscale = (vars[i] ∈ [:Tact] ? :identity : :log10),
-            xticks = ticks_dict[vars[j]],
-            yticks = ticks_dict[vars[i]],
-            # xlabel="$(vars[j])", ylabel="$(vars[i])", label="",
-            xlabel="\$$(replace(string(vars[j]), r"^(.)(.*)" => s"\1_\\mathrm{\2}"))\$\n", 
-            ylabel="\$$(replace(string(vars[i]), r"^(.)(.*)" => s"\1_\\mathrm{\2}"))\$\n", 
-            # yguidefontrotation=-90,
-            label="",
-            right_margin=-5Plots.px,
-            top_margin=-5Plots.px,
-            unitformat=(l,u)->l*"["*latexify(u)*"]",
-            framestyle=:box,
-            )
-        scatter!([best_q[j]], [best_q[i]], label="", marker=:star, ms=10, c=:black)
-        plotsd[(vars[j],vars[i])] = pl
-        if j != 1
-            plot!(ylabel="", yticks=(ticks_dict[vars[i]], []), left_margin=-5Plots.px)
-        # else
-        #     plot!(left_margin=50Plots.px)
-        end
-        if i != 8
-            plot!(xlabel="", xticks=(ticks_dict[vars[j]], []), bottom_margin=-5Plots.px)
-        end
-        if j == 5
-            plot!(left_margin=0Plots.px, right_margin=10Plots.px)
-        end
-        # Top row and rightmost row not generated at all, to keep the rest of the grid in order
-        if i == 1 || j == 8
-            continue
-
-        # On or above the diagonal, create an empty plot
-        elseif i <= j 
-            
-            # # Fill one of the empty squares with a colorbar
-            # # commented out because the colorbar ticks can't be customized in Plots v1
-            # if i == 5 && j == 5
-            #     cb = scatter(
-            #         fill(NaN, length(table)), fill(NaN, length(table)), 
-            #         label="",
-            #         c = cgrad(:isoluminant_cgo_70_c39_n256, rev=true),
-            #         marker_z= table.prob,
-            #         colorbar_ticks = (collect(extrema(table.prob)), ["High probability", "Low probability"]),
-            #         showaxis=false, grid=false,
-            #         margins = -50Plots.px
-            #     )
-            #     push!(plotsv, cb)
-            # else
-            ## This margin has an effect on the others, apparently?...
-                push!(plotsv, plot(showaxis=false, grid=false, margins=-50Plots.px), )
-            # end
-            continue
-        end
-        push!(plotsv, pl)
-    end
-end
-plot(plotsv..., layout=(7,7), size=(1400,1400))
-# plot!(left_margin=20Plots.px)
-end
-savefig(plotsdir("mcmc_cornerplot.png"))
