@@ -1,4 +1,5 @@
 using FulbrightPorous
+fp_plot_defaults()
 # MCMC sampling with Turing
 using Turing
 

@@ -1,3 +1,6 @@
+using FulbrightPorous
+fp_plot_defaults()
+
 suc_cases = ["2024-06-19-15_MFD_AH.csv",
              "2024-06-21-16_MFD_AH.csv",
              "2024-06-26-11_MFD_AH.csv",

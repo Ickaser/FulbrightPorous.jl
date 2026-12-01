@@ -1,5 +1,5 @@
-@quickactivate :FulbrightPorous
-pythonplot()
+using FulbrightPorous
+fp_plot_defaults()
 const NLSP = NonlinearLeastSquaresProblem
 const LM = LevenbergMarquardt
 const LMa = LevenbergMarquardt(autodiff=AutoFiniteDiff())
