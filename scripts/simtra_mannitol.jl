@@ -1,4 +1,5 @@
-@quickactivate :FulbrightPorous
+using FulbrightPorous
+fp_plot_defaults()
 
 const OP = OptimizationProblem
 using LineSearches

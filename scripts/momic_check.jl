@@ -1,3 +1,5 @@
+using FulbrightPorous
+fp_plot_defaults()
 using QuadGK
 using Distributions
 
