@@ -277,13 +277,14 @@ map(cases_Rps, colors) do case, c
     pbmtdlas!(nothing, case.dat, case.Rp; hf0, ls=[:solid :dash], alpha = [0.7 0.9], marker=[:circle :none], label="", c=c)
     # @df filter(x->x.Rp>0u"m/s", case.dat[begin:40:end]) plot!(:ld, :Rp; c, linealpha=0.7, label="")
     # plot!(l, case.Rp.(l); seriestype=:samplemarkers, marker=:o, step=20, ma=0.5, c, ls=:dash, la=0.9, label="")
+    scatter!([hf0], [case.Rp(hf0)]; c, label="", marker=:diamond)
 end
-plot!(ylim=(0, 10), xlim=(0u"m", hf0*0.99), size=(350, 300), )
+plot!(ylim=(0, 10), size=(350, 300), )
 # plot!(legend = (0.9, 0.7), legend_columns=1, right_margin=30Plots.px)
 plot!(legend = :bottomright, legend_columns=1)
 plot!(ylabel=L"$R_p$")
 scatter!([Inf], [Inf], label="TDLAS Estimation", c=:gray, marker=:circle, )
-plot!([Inf], [Inf], c=:gray, label="Pikal Fit to T", ls=:dash)
+plot!([Inf], [Inf], c=:gray, label="Pikal fit to each T", ls=:dash, marker=:diamond)
 end
 savefig(plotsdir("simtra_suc_Rp_overlay.svg"))
 
@@ -519,13 +520,13 @@ end
 
 begin
 modcs = [:teal :crimson]
-permute = [5, 4, 3, 2, 1]
+permute = [5, 1, 4, 3, 2]
 # labs = ["PBM fit to $(join(mcfit_cases[fitnum].cases, ", ", " & "))" ]
-labs = ["Pikal fit, \ncase-by-case" "PBM fit,\nhi-lo \$T\$"]
+labs = ["Pikal fit \nto case" "PBM fit\nto hi-lo \$T\$"]
 caselabs = ["p$(ustrip(p))\nT$(Int(ustrip(T)))" for (p, T) in zip(errs.pch, errs.Tsh)]
 # Terr = groupedbar(errs.name, 
 plot()
-vspan!([0  4; 1  5], color=:gray, alpha=0.3, label="")
+vspan!([0  1; 1  2], color=:gray, alpha=0.3, label="")
 Terr = groupedbar!(caselabs[permute],
     [errs.PPi_T[permute] errs.PBM_T[permute] ], c=modcs[[2 1]], 
     label=labs, lw=1, ylim=(0, 1.5), yticks=(0:0.5:1.5))
@@ -534,7 +535,7 @@ plot!(xgrid=false, xminorticks=2, xtickdir=:none, xminortickdir=:none, xminorgri
 # plot!(xticks=(1:5, ""))
 # terr = groupedbar(errs.name, 
 plot()
-vspan!([0  4; 1  5], color=:gray, alpha=0.3, label="")
+vspan!([0  1; 1  2], color=:gray, alpha=0.3, label="")
 terr = groupedbar!(caselabs[permute],
     # [errs.PBM_t errs.PPi_t errs.PP_t ], c=[2 3 4], 
     [errs.PPi_t[permute] errs.PBM_t[permute] ], c=modcs[[2 1]], 
@@ -552,10 +553,10 @@ pls = map(cases_Rps[permute], colors[permute]) do case, casec
     lab_Tsh = ustrip(u"degC",case.pop.Tsh(Inf*u"hr")) |> Int
     title =L"p_\mathrm{ch}=%$(latexify(lab_pch, env=:raw))"*"\n"*L"$T_\mathrm{sh}=%$(lab_Tsh) ^\circ C$"
     
-    plot!(;top_margin=10Plots.px, title)
+    plot!(;top_margin=10Plots.px, title, titlefontsize=13)
     nmarks = 8
     plot!(case.fitdat, nmarks=nmarks, c=casec)
-    modconvtplot!(case.sol_p, label="Pikal fit", c=modcs[2])
+    modconvtplot!(case.sol_p, label="Pikal fit to case", c=modcs[2])
     modconvtplot!(get_sol_mc(i, fitnum), label="PBM fit to hi-lo", c=modcs[1])
     plot!(ylim=(-40, -28), yticks=[-40, -35, -32, -29]) 
     plot!(legend=:none)
@@ -570,17 +571,17 @@ pls = map(cases_Rps[permute], colors[permute]) do case, casec
     return pl
 end
 plot(pls..., Terr, terr, 
-    layout=@layout([grid(1,5){0.6h} ; _ b{0.35w} a{0.35w} _ ]), 
+    layout=@layout([grid(1,5){0.83w} _ ; b{0.3w} a{0.3w} _ ]), 
     size=(1000, 480))
 # plot!(subplot=5, ymirror=true)
-plot!(subplot=4, legend=(-3.6, -0.6), legendfontsize=12,)
+plot!(subplot=5, legend=(1.15, 1.0), legendfontsize=12,)
 # plot!(subplot=1, legend=:bottom, legendfontsize=12,)
-plot!(subplot=1, bottom_margin=25Plots.px)
+plot!(subplot=1, bottom_margin=5Plots.px)
 plot!(subplot=6, legend=:none)
 plot!(subplot=7, legend=(1.12, 0.5), legendfontsize=12,)
 
 end
-savefig(plotsdir("simtra_suc_fitval_poster2.svg"))
+savefig(plotsdir("simtra_suc_fitval_slides.svg"))
 
 begin
 modcs = [2, 3]
@@ -704,13 +705,19 @@ savefig(plotsdir("simtra_suc_Rp_val.svg"))
 savefig(plotsdir("simtra_suc_Rp_val.pdf"))
 
 begin
-pl = blankplot_lRp(ylim=(0, 10), xlim=(0u"cm", hf0*0.99))
+pl = blankplot_lRp(ylim=(0, 10), )
 for (i, case, c) in zip([1,2,4,5,6], cases_Rps, colors)
-    pbmtdlas!(get_sol_mc(i, fitnum), case.dat, nothing; c, label="", ls=[:solid :solid], marker = [:circle :none], alpha=[0.7 0.9])
+    # pbmtdlas!(get_sol_mc(i, fitnum), case.dat, nothing; c, label="", ls=[:solid :solid], marker = [:none :none], alpha=[0.7 0.9])
+    _l, _Rp = FulbrightPorous.calc_lRp(get_sol_mc(i, fitnum))
+    plot!(_l, _Rp; c, label="", alpha=0.7)
+    scatter!(_l[end:end], _Rp[end:end]; c, label="", marker=:square)
+    plot!(_l, case.Rp.(_l); c, label="", ls=:dash)
+    scatter!(_l[end:end], case.Rp.(_l[end:end]); c, label="", marker=:diamond)
 end
-scatter!([Inf], [Inf], label="TDLAS Estimation", c=:gray, marker=:circle, )
-plot!([Inf], [Inf], c=:gray, label="PBM Fit to hi-lo T", ls=:solid)
-plot!(size=(350, 350))
+# scatter!([Inf], [Inf], label="TDLAS Estimation", c=:gray, marker=:circle, )
+plot!([Inf], [Inf], c=:gray, label="PBM fit to hi-lo T", ls=:solid, marker=:square, alpha=0.7)
+plot!([Inf], [Inf], c=:gray, label="Pikal fit to each T", ls=:dash, marker=:diamond)
+plot!(size=(350, 300), legend=:bottom)
 end
 savefig(plotsdir("simtra_suc_Rp_PBM_overlay.svg"))
 
